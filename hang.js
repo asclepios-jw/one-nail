@@ -26,9 +26,17 @@
   // 종이 본: 액자 윗부분(위 끝에서 못 아래 3cm까지)을 A4 가로로 나눈다. 이웃한 종이는 1cm 겹친다
   const PW = 29.7, PH = 21, M = 1, UW = PW - 2 * M, UH = PH - 2 * M - 1, LAP = 1;
   function sheets(f) { const top = 1, H = f.drop + 3 + top, W = f.w + 2, cols = Math.max(1, Math.ceil((W - LAP) / (UW - LAP))), rows = Math.max(1, Math.ceil((H - LAP) / (UH - LAP))), out = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out.push({ c, r, cols, rows, x: -1 + c * (UW - LAP), y: top - r * (UH - LAP) }); return out; } // x, y: 종이 왼쪽 위의 액자 좌표(왼쪽 위 모서리가 0,0, 위가 +)
-  function pdf(F) {
+  const nailsIn = f => (f.hooks === 2 ? [f.w / 2 - f.span / 2, f.w / 2 + f.span / 2] : [f.w / 2]).map(x => [x, -f.drop]);
+  // 못이 하나라도 안쪽 1cm 넘게 들어 있는 종이. 못이 겹친 자리에 있으면 앞 종이 하나만
+  function needed(f) { const S = sheets(f), keep = new Set(); for (const [x, y] of nailsIn(f)) { const at = s => Math.min(x - s.x, s.x + UW - x, s.y - y, y - s.y + UH); keep.add(S.reduce((b, s) => at(s) > at(b) + 1e-9 ? s : b)); } return S.filter(s => keep.has(s)); }
+  // 액자마다 찍을 종이: all이면 전부, 아니면 못이 있는 것만
+  const pagesOf = (f, all) => all ? sheets(f) : needed(f);
+  function pdf(F, { all = false, wall = null } = {}) {
     const k = 72 / 2.54, n = v => (v * k).toFixed(2), pages = [];
-    F.forEach((f, i) => { const S = sheets(f), hs = f.hooks === 2 ? [f.w / 2 - f.span / 2, f.w / 2 + f.span / 2] : [f.w / 2]; S.forEach((s, j) => {
+        if (wall) { // 첫 장: 벽 전체의 못 자리 지도
+      const q = Math.min(26.5 / wall.w, 15.6 / wall.h), ox = (PW - wall.w * q) / 2, oy = 1.4, X = v => n(ox + v * q), Y = v => n(oy + v * q); let o = `0 G 1 w ${X(0)} ${Y(0)} ${n(wall.w * q)} ${n(wall.h * q)} re S\nBT /F1 13 Tf ${n(ox)} ${n(PH - 1.8)} Td (Nail map   wall ${wall.w} x ${wall.h} cm   x: from left wall, y: from floor) Tj ET\n`;
+      F.forEach((f, i) => { o += `0.55 G 0.8 w ${X(f.x)} ${Y(f.y)} ${n(f.w * q)} ${n(f.h * q)} re S\n0 g BT /F1 11 Tf ${n(ox + f.x * q + .12)} ${n(oy + f.y * q + .15)} Td (${i + 1}) Tj ET\n`; nails(f).forEach(([x, y], k) => { o += `0.8 0.1 0.1 RG 1 w ${n(ox + x * q - .15)} ${Y(y)} m ${n(ox + x * q + .15)} ${Y(y)} l S ${X(x)} ${n(oy + y * q - .15)} m ${X(x)} ${n(oy + y * q + .15)} l S\n0 g BT /F1 9 Tf ${n(ox + x * q + .2)} ${n(oy + y * q + (k ? -.42 : .1))} Td (${r1(x)}, ${r1(y)}) Tj ET\n`; }); }); pages.push(o); }
+    F.forEach((f, i) => { const S = pagesOf(f, all), hs = f.hooks === 2 ? [f.w / 2 - f.span / 2, f.w / 2 + f.span / 2] : [f.w / 2]; S.forEach((s, j) => {
       const X = v => n(M + v - s.x), Y = v => n(PH - M - (s.y - v)), L = (a, b, c, d) => `${X(a)} ${Y(b)} m ${X(c)} ${Y(d)} l S\n`, T = (x, y, z, t) => `BT /F1 ${z} Tf ${n(x)} ${n(y)} Td (${t}) Tj ET\n`; let o = '';
       o += `0.6 G 0.5 w [4 3] 0 d ${n(M)} ${n(PH - M - UH)} ${n(UW)} ${n(UH)} re S [] 0 d\nq ${n(M)} ${n(PH - M - UH)} ${n(UW)} ${n(UH)} re W n\n`;
       o += `0 G 1.5 w ${X(0)} ${Y(-f.h)} ${n(f.w)} ${n(f.h)} re S\n0.6 G 0.5 w [6 3 1 3] 0 d ${L(f.w / 2, 5, f.w / 2, -f.h)}[] 0 d\n`;
@@ -41,5 +49,5 @@
   const over = (F, T) => F.flatMap((f, i) => T.flatMap((t, k) => f.x < t.x + t.w - .05 && t.x < f.x + f.w - .05 && f.y < t.y + t.h - .05 && t.y < f.y + f.h - .05 ? [[i, k]] : []));
   // 끈: 두 고리 사이 s, 고리에서 고리까지 끈의 길이 L, 액자 위 끝에서 고리까지 t. 가운데를 못에 걸면 끈은 이등변삼각형이 되고 꼭대기는 고리보다 sqrt(L²-s²)/2 위에 온다
   const rope = (s, L, t) => L < s ? null : t - Math.sqrt(L * L - s * s) / 2;
-  const api = { over, rope, nails, snap, row, two, grid, cluster, trouble, sheets, pdf, r1 }; if (typeof module !== 'undefined') module.exports = api; else g.HANG = api;
+  const api = { needed, pagesOf, over, rope, nails, snap, row, two, grid, cluster, trouble, sheets, pdf, r1 }; if (typeof module !== 'undefined') module.exports = api; else g.HANG = api;
 })(this);

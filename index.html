@@ -18,7 +18,8 @@
     <table><thead><tr><th>액자</th><th>왼쪽 벽에서</th><th>바닥에서</th></tr></thead><tbody id="rows"></tbody></table>
     <p class="hint">못이나 나사의 가운데 자리입니다. 바닥이 기울었으면 한 곳에서만 재고 나머지는 수평계로 맞추십시오.</p>
     <h2>실물 크기 종이 본</h2>
-    <p>액자 윗부분을 A4에 실제 크기로 찍어 벽에 대고 못 자리를 표시합니다. 인쇄할 때 배율을 100%로 두고, 찍힌 자가 정말 10cm인지 재어 보십시오.</p>
+    <p>액자 윗부분을 A4에 실제 크기로 찍어 벽에 대고 못 자리를 표시합니다. 첫 장은 벽 전체의 못 자리 지도입니다. 인쇄할 때 배율을 100%로 두고, 찍힌 자가 정말 10cm인지 재어 보십시오.</p>
+    <label class="check" for="allPaper"><input id="allPaper" type="checkbox"> 못이 없는 종이까지 모두 찍기</label>
     <div id="papers"><button type="button" id="pdfAll">모든 액자 PDF 받기</button><button type="button" id="pdfOne">고른 액자만</button></div><p id="saved" role="status"></p>
   </section>
   <form id="form">
@@ -29,6 +30,7 @@
       <details id="rope"><summary>끈으로 거는 액자라면</summary><p class="hint">끈 가운데를 위로 당긴 채 액자 위 끝에서 끈 꼭대기까지 재어 적으면 됩니다. 당기기 어려우면 아래 셋을 재십시오.</p>
         <div class="grid"><label for="rs">두 고리 사이<input id="rs" type="number" min="1" max="280" step="0.1" inputmode="decimal"></label><label for="rl">고리에서 고리까지 끈 길이<input id="rl" type="number" min="1" max="400" step="0.1" inputmode="decimal"></label><label for="rt">위 끝에서 고리까지<input id="rt" type="number" min="0" max="200" step="0.1" inputmode="decimal"></label></div><button type="button" id="rgo">계산해서 넣기</button><p id="rsay" role="status"></p></details>
       <div class="grid"><label for="x">왼쪽 벽에서 액자까지<input id="x" type="number" min="0" max="1500" step="0.1" inputmode="decimal"></label><label for="y">바닥에서 액자까지<input id="y" type="number" min="0" max="500" step="0.1" inputmode="decimal"></label></div>
+      <details id="miss"><summary>못이 빗나갔다면</summary><p class="hint">실제로 박힌 자리를 재어 적으면 거기에 맞춰 옮깁니다.</p><div class="grid"><label for="ax">왼쪽 벽에서<input id="ax" type="number" min="0" max="1500" step="0.1" inputmode="decimal"></label><label for="ay">바닥에서<input id="ay" type="number" min="0" max="500" step="0.1" inputmode="decimal"></label><label for="ay2" id="ay2Box">오른쪽 못은 바닥에서<input id="ay2" type="number" min="0" max="500" step="0.1" inputmode="decimal"></label></div><div class="grid"><button type="button" id="mOne">이 액자만 옮기기</button><button type="button" id="mAll">모두 함께 옮기기</button></div><p id="mSay" role="status"></p></details>
       <div class="grid"><label id="picBox" for="pic">내 사진 넣기<input id="pic" type="file" accept="image/*"></label><button type="button" id="picDel">사진 빼기</button></div><p id="picSay" class="hint" role="status"></p>
       <div class="grid"><button type="button" id="copy">똑같은 액자 하나 더</button><button type="button" id="del">이 액자 빼기</button></div>
     </fieldset>
@@ -41,6 +43,7 @@
     </div><div id="paints" role="group" aria-label="벽 색"></div></fieldset>
   </form>
 </main>
+<section id="saved0"><h2>배치 담아 두기</h2><p id="planHint">지금 벽을 이름을 붙여 담아 두고, 다른 배치와 견주어 보십시오.</p><div id="keepBar"><label for="planName">이름<input id="planName" type="text" maxlength="16" placeholder="예: 거실 모아 걸기"></label><button type="button" id="planSave">이 배치 담기</button></div><div id="plans"></div></section>
 <footer><p>액자 그림은 예시로 그린 것입니다. 못이 무게를 견디는지, 벽 속에 전선이나 배관이 있는지는 따로 확인하십시오. 적은 값과 넣은 사진은 이 브라우저에만 남고 어디에도 보내지 않습니다.</p></footer>
 <script src="hang.js"></script><script src="app.js"></script>
 </body>
