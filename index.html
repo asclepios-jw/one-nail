@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>못은 한 번만</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>못은 한 번만</h1><p id="say" aria-live="polite"></p></header>
+<section id="stage"><svg id="wall" tabindex="0" role="application" aria-label="벽. 액자를 끌거나 화살표 키로 옮깁니다"></svg></section>
+<section id="bar"><p id="warn" role="status"></p><div>
+  <button type="button" id="line">한 줄로 똑같은 간격</button><button type="button" id="add">액자 더하기</button><button type="button" id="undo">되돌리기</button><button type="button" id="demo">예시로</button></div>
+</section>
+<main>
+  <section id="list">
+    <h2>못 박을 자리 (cm)</h2>
+    <table><thead><tr><th>액자</th><th>왼쪽 벽에서</th><th>바닥에서</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="hint">못이나 나사의 가운데 자리입니다. 바닥이 기울었으면 한 곳에서만 재고 나머지는 수평계로 맞추십시오.</p>
+    <h2>실물 크기 종이 본</h2>
+    <p>액자 윗부분을 A4에 실제 크기로 찍어 벽에 대고 못 자리를 표시합니다. 인쇄할 때 배율을 100%로 두고, 찍힌 자가 정말 10cm인지 재어 보십시오.</p>
+    <div id="papers"><button type="button" id="pdfAll">모든 액자 PDF 받기</button><button type="button" id="pdfOne">고른 액자만</button></div><p id="saved" role="status"></p>
+  </section>
+  <form id="form">
+    <fieldset id="one"><legend id="which"></legend><div class="grid">
+      <label for="w">너비<input id="w" type="number" min="3" max="300" step="0.1" inputmode="decimal"></label><label for="h">높이<input id="h" type="number" min="3" max="300" step="0.1" inputmode="decimal"></label></div>
+      <div id="hooks" role="group" aria-label="고리"><button type="button" data-h="1">고리 하나나 끈</button><button type="button" data-h="2">고리 두 개</button></div>
+      <div class="grid"><label for="drop">위 끝에서 고리까지<input id="drop" type="number" min="0" max="200" step="0.1" inputmode="decimal"></label><label for="span" id="spanBox">고리 사이<input id="span" type="number" min="1" max="280" step="0.1" inputmode="decimal"></label></div>
+      <p class="hint">끈으로 거는 액자는 끈 가운데를 못처럼 위로 당긴 채로, 액자 위 끝에서 끈 꼭대기까지 잽니다.</p>
+      <div class="grid"><label for="x">왼쪽 벽에서 액자까지<input id="x" type="number" min="0" max="1500" step="0.1" inputmode="decimal"></label><label for="y">바닥에서 액자까지<input id="y" type="number" min="0" max="500" step="0.1" inputmode="decimal"></label></div>
+      <div class="grid"><button type="button" id="copy">똑같은 액자 하나 더</button><button type="button" id="del">이 액자 빼기</button></div>
+    </fieldset>
+    <fieldset><legend>벽과 맞추는 기준 (cm)</legend><div class="grid">
+      <label for="W">벽 너비<input id="W" type="number" min="50" max="1500" step="1" inputmode="decimal"></label><label for="H">벽 높이<input id="H" type="number" min="100" max="500" step="1" inputmode="decimal"></label>
+      <label for="gap">액자 사이 간격<input id="gap" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label><label for="mid">액자 가운데 높이<input id="mid" type="number" min="30" max="400" step="1" inputmode="decimal"></label>
+    </div><div id="paints" role="group" aria-label="벽 색"></div></fieldset>
+  </form>
+</main>
+<footer><p>액자 그림은 예시로 그린 것입니다. 못이 무게를 견디는지, 벽 속에 전선이나 배관이 있는지는 따로 확인하십시오. 적은 값은 이 브라우저에만 저장됩니다.</p></footer>
+<script src="hang.js"></script><script src="app.js"></script>
+</body>
+</html>
